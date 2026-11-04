@@ -137,6 +137,7 @@ final class DocumentStore {
            let parsed = AppLanguage(rawValue: lang) {
             UserDefaults.standard.set(parsed.rawValue, forKey: "mactext.uiLanguage")
         }
+        FileAccess.restoreAll()
         if !restoreSession() {
             // First window creates untitled via MainWindowController.
         }
@@ -170,6 +171,7 @@ final class DocumentStore {
     @discardableResult
     func loadFileDocument(_ url: URL) -> TextDocument? {
         let standardized = url.standardizedFileURL
+        FileAccess.remember(standardized)
         if let existing = document(fileURL: standardized) {
             selectedDocumentID = existing.id
             return existing
@@ -298,6 +300,7 @@ final class DocumentStore {
 
     func openFolder(_ url: URL) {
         folderURL = url.standardizedFileURL
+        FileAccess.remember(url)
         refreshFileTree()
         showSidebar = true
         notify()
@@ -373,6 +376,7 @@ final class DocumentStore {
         do {
             try doc.content.write(to: url, atomically: true, encoding: .utf8)
             doc.markSaved(at: url.standardizedFileURL)
+            FileAccess.remember(url)
             refreshFileTree()
             notify()
         } catch {

@@ -21,12 +21,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             object: nil
         )
 
+        #if !APPSTORE
         // Silent auto-check a few seconds after launch.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             UpdateChecker.check(manual: false) { result in
                 UpdateChecker.presentResult(manual: false, result: result)
             }
         }
+        #endif
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -84,9 +86,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsItem.keyEquivalentModifierMask = .command
         settingsItem.target = self
         appMenu.addItem(settingsItem)
+        #if !APPSTORE
         let updateItem = NSMenuItem(title: L10n.checkForUpdates, action: #selector(checkForUpdates), keyEquivalent: "")
         updateItem.target = self
         appMenu.addItem(updateItem)
+        #endif
         appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(withTitle: L10n.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
@@ -206,6 +210,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let webItem = NSMenuItem(title: L10n.website, action: #selector(openWebsite), keyEquivalent: "")
         webItem.target = self
         helpMenu.addItem(webItem)
+        #if !APPSTORE
         let ghItem = NSMenuItem(title: "GitHub", action: #selector(openGitHub), keyEquivalent: "")
         ghItem.target = self
         helpMenu.addItem(ghItem)
@@ -213,6 +218,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let checkItem = NSMenuItem(title: L10n.checkForUpdates, action: #selector(checkForUpdates), keyEquivalent: "")
         checkItem.target = self
         helpMenu.addItem(checkItem)
+        #endif
 
         NSApp.mainMenu = mainMenu
     }

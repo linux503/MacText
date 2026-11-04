@@ -79,13 +79,19 @@ final class AboutWindowController: NSWindowController {
         releasesBtn.bezelStyle = .rounded
         releasesBtn.translatesAutoresizingMaskIntoConstraints = false
 
+        #if APPSTORE
+        let row1 = NSStackView(views: [websiteBtn])
+        let row2 = NSStackView(views: [])
+        _ = (githubBtn, updateBtn, releasesBtn)
+        #else
         let row1 = NSStackView(views: [websiteBtn, githubBtn])
+        let row2 = NSStackView(views: [updateBtn, releasesBtn])
+        #endif
         row1.orientation = .horizontal
         row1.spacing = 12
         row1.distribution = .fillEqually
         row1.translatesAutoresizingMaskIntoConstraints = false
 
-        let row2 = NSStackView(views: [updateBtn, releasesBtn])
         row2.orientation = .horizontal
         row2.spacing = 12
         row2.distribution = .fillEqually
