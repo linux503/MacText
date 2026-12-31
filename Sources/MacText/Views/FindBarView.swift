@@ -71,6 +71,7 @@ final class FindBarView: NSView, NSTextFieldDelegate {
         findRow.spacing = 8
         findRow.alignment = .centerY
         findField.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        findField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         replaceRow.orientation = .horizontal
         replaceRow.spacing = 8
@@ -80,6 +81,7 @@ final class FindBarView: NSView, NSTextFieldDelegate {
         replaceRow.addArrangedSubview(replaceButton)
         replaceRow.addArrangedSubview(replaceAllButton)
         replaceField.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        replaceField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         let stack = NSStackView(views: [findRow, replaceRow])
         stack.orientation = .vertical
@@ -102,6 +104,14 @@ final class FindBarView: NSView, NSTextFieldDelegate {
         view.translatesAutoresizingMaskIntoConstraints = false
         view.widthAnchor.constraint(equalToConstant: 16).isActive = true
         return view
+    }
+
+    override func layout() {
+        super.layout()
+        let compact = bounds.width < 420
+        previousButton.isHidden = compact
+        nextButton.isHidden = compact
+        replaceAllButton.isHidden = bounds.width < 360
     }
 
     func apply(theme: EditorTheme, showReplace: Bool, query: String, replace: String) {

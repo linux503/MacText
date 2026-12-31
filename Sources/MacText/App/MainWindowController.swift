@@ -43,10 +43,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSSplitV
             defer: false
         )
         window.title = "MacText"
-        window.minSize = NSSize(width: 720, height: 480)
+        window.minSize = NSSize(width: 440, height: 300)
 
         if let saved = savedFrame,
-           saved.width >= 720, saved.height >= 480,
+           saved.width >= 440, saved.height >= 300,
            NSScreen.screens.contains(where: { $0.visibleFrame.intersects(saved) }) {
             window.setFrame(saved, display: false)
         } else if let origin = cascadeOrigin {
@@ -117,10 +117,17 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSSplitV
 
     func reorderTab(_ id: UUID, to index: Int) {
         guard let from = tabIDs.firstIndex(of: id) else { return }
+        var target = index
+        if from < target { target -= 1 }
+        target = min(max(0, target), tabIDs.count - 1)
+        guard target != from else {
+            selectedTabID = id
+            reload(full: true)
+            return
+        }
         var ids = tabIDs
         ids.remove(at: from)
-        let clamped = min(max(0, index), ids.count)
-        ids.insert(id, at: clamped)
+        ids.insert(id, at: min(target, ids.count))
         tabIDs = ids
         selectedTabID = id
         reload(full: true)
@@ -223,6 +230,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSSplitV
         }
         tabBar.onNewFile = { [weak self] in
             self?.addNewUntitled()
+        }
+        tabBar.onRename = { id in
+            DocumentStore.shared.promptRename(documentID: id)
         }
         tabBar.onCloseOthers = { [weak self] id in
             self?.closeOthers(keeping: id)
@@ -397,6 +407,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSSplitV
         statusBar.reload(store: store, document: selectedDocument)
         window?.contentView?.layer?.backgroundColor = store.theme.sidebarBackground.cgColor
         window?.backgroundColor = store.theme.sidebarBackground
+        adaptChromeToWindowSize()
     }
 
     func requestCloseTab(_ id: UUID) { closeTab(id) }
@@ -451,7 +462,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSSplitV
                 splitView.addSubview(editorColumn)
             }
             sidebar.container.isHidden = false
-            let target = min(max(sidebarWidth, 180), 360)
+            let maxSidebar = maxSidebarWidth()
+            let target = min(max(sidebarWidth, 140), maxSidebar)
             let apply = { [weak self] in
                 guard let self else { return }
                 self.splitView.setPosition(target, ofDividerAt: 0)
@@ -541,11 +553,29 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSSplitV
     }
 
     func splitView(_ splitView: NSSplitView, constrainMinCoordinate proposedMinimumPosition: CGFloat, ofSubviewAt dividerIndex: Int) -> CGFloat {
-        store.showSidebar ? 160 : 0
+        store.showSidebar ? 140 : 0
     }
 
     func splitView(_ splitView: NSSplitView, constrainMaxCoordinate proposedMaximumPosition: CGFloat, ofSubviewAt dividerIndex: Int) -> CGFloat {
-        store.showSidebar ? 360 : 0
+        store.showSidebar ? maxSidebarWidth() : 0
+    }
+
+    private func maxSidebarWidth() -> CGFloat {
+        let total = splitView.bounds.width > 1 ? splitView.bounds.width : (window?.frame.width ?? 800)
+        return min(360, max(140, total - 260))
+    }
+
+    private func adaptChromeToWindowSize() {
+        tabBar.needsLayout = true
+        tabBar.layoutSubtreeIfNeeded()
+        findBar.needsLayout = true
+        editor.refreshLayoutForResize()
+        guard store.showSidebar, sidebar.container.superview === splitView else { return }
+        let maxSidebar = maxSidebarWidth()
+        if sidebar.container.frame.width > maxSidebar + 0.5 {
+            splitView.setPosition(maxSidebar, ofDividerAt: 0)
+            splitView.adjustSubviews()
+        }
     }
 
     func splitViewDidResizeSubviews(_ notification: Notification) {
@@ -569,6 +599,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSSplitV
     }
 
     func windowDidResize(_ notification: Notification) {
+        adaptChromeToWindowSize()
         if isPrimary, let frame = window?.frame {
             store.updateWindowFrame(frame)
         }

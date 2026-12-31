@@ -105,9 +105,26 @@ final class EditorController: NSObject, NSTextViewDelegate {
     }
 
     @objc private func clipViewBoundsChanged(_ note: Notification) {
-        textView.ensureFillsVisibleArea(in: scrollView)
+        refreshLayoutForResize()
         textView.needsDisplay = true
         ruler.needsDisplay = true
+    }
+
+    /// Keep wrap width and clickable editor area in sync when the window shrinks.
+    func refreshLayoutForResize() {
+        if softWrap {
+            let width = max(scrollView.contentSize.width, 80)
+            textView.textContainer?.containerSize = NSSize(
+                width: width,
+                height: CGFloat.greatestFiniteMagnitude
+            )
+            var frame = textView.frame
+            if abs(frame.size.width - width) > 0.5 {
+                frame.size.width = width
+                textView.frame = frame
+            }
+        }
+        textView.ensureFillsVisibleArea(in: scrollView)
     }
 
     func load(document: TextDocument, theme: EditorTheme, softWrap: Bool, fontSize: CGFloat) {

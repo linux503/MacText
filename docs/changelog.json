@@ -1,10 +1,34 @@
 {
-  "updated": "2026-09-08",
+  "updated": "2026-12-31",
   "entries": [
+    {
+      "version": "1.1.8",
+      "date": "2026-12-31",
+      "channel": "beta",
+      "tag": "v1.1.8",
+      "en": {
+        "title": "Rename, shrink to fit, overflow tabs",
+        "highlights": [
+          "Rename a file from the File menu, tab double-click, or sidebar right-click",
+          "Windows can shrink further; tabs, find bar, sidebar, and status bar adapt",
+          "When tabs overflow, drag the tab strip or use arrows / wheel to see more",
+          "Drag a tab to reorder; right-click Move Left / Move Right also works"
+        ]
+      },
+      "zh": {
+        "title": "可重命名，窗口可缩小，标签可拖动排序",
+        "highlights": [
+          "文件菜单、双击标签、侧栏右键都可以重命名",
+          "窗口可以缩得更小，标签栏、查找栏、侧栏和状态栏会跟着适配",
+          "标签过多时，可拖动标签栏，也可用箭头或滚轮查看后面的文件",
+          "拖动标签可调整顺序，右键也可左移 / 右移"
+        ]
+      }
+    },
     {
       "version": "1.1.7",
       "date": "2026-09-08",
-      "channel": "beta",
+      "channel": "stable",
       "tag": "v1.1.7",
       "en": {
         "title": "Plain-text paste, merge tabs back",

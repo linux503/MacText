@@ -15,6 +15,8 @@ final class StatusBarView: NSView {
 
         leftLabel.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
         leftLabel.textColor = .secondaryLabelColor
+        leftLabel.lineBreakMode = .byTruncatingTail
+        leftLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         leftLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(leftLabel)
 
@@ -24,6 +26,7 @@ final class StatusBarView: NSView {
         themeButton.target = self
         themeButton.action = #selector(showThemeMenu)
         themeButton.toolTip = "Change color theme"
+        themeButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         themeButton.translatesAutoresizingMaskIntoConstraints = false
         addSubview(themeButton)
 

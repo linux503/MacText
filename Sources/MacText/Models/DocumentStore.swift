@@ -18,6 +18,7 @@ enum EditorAction: String, CaseIterable {
     case openFolder
     case save
     case saveAs
+    case rename
     case closeTab
     case find
     case replace
@@ -37,6 +38,7 @@ enum EditorAction: String, CaseIterable {
         case .openFolder: return L10n.openFolder
         case .save: return L10n.save
         case .saveAs: return L10n.saveAs
+        case .rename: return L10n.rename
         case .closeTab: return L10n.closeTab
         case .find: return L10n.t("查找", "Find")
         case .replace: return L10n.t("替换", "Replace")
@@ -58,6 +60,7 @@ enum EditorAction: String, CaseIterable {
         case .openFolder: return ["open", "folder", "directory", "project"]
         case .save: return ["save"]
         case .saveAs: return ["save", "as"]
+        case .rename: return ["rename", "name", "title"]
         case .closeTab: return ["close", "tab"]
         case .find: return ["find", "search"]
         case .replace: return ["replace", "substitute"]
@@ -384,6 +387,118 @@ final class DocumentStore {
         }
     }
 
+    func promptRename(documentID id: UUID) {
+        guard let doc = document(id: id) else { return }
+        let alert = NSAlert()
+        alert.messageText = L10n.renameTitle
+        alert.informativeText = doc.fileURL == nil ? L10n.renameUntitledHint : L10n.renameFileHint
+        alert.addButton(withTitle: L10n.renameConfirm)
+        alert.addButton(withTitle: L10n.cancel)
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        field.stringValue = doc.title
+        alert.accessoryView = field
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        renameDocument(id, to: field.stringValue)
+    }
+
+    func promptRenameFile(at url: URL) {
+        let standardized = url.standardizedFileURL
+        if let doc = document(fileURL: standardized) {
+            promptRename(documentID: doc.id)
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = L10n.renameTitle
+        alert.informativeText = L10n.renameFileHint
+        alert.addButton(withTitle: L10n.renameConfirm)
+        alert.addButton(withTitle: L10n.cancel)
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        field.stringValue = standardized.lastPathComponent
+        alert.accessoryView = field
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        renameFileOnDisk(standardized, to: field.stringValue)
+    }
+
+    func renameDocument(_ id: UUID, to rawName: String) {
+        guard let doc = document(id: id) else { return }
+        guard var name = Self.sanitizedFileName(rawName) else {
+            presentError(L10n.renameInvalidName)
+            return
+        }
+        if let url = doc.fileURL {
+            name = Self.nameKeepingExtension(name, original: url.lastPathComponent)
+            if name == url.lastPathComponent { return }
+            WindowManager.shared.flushAllEditors()
+            if doc.isDirty {
+                do {
+                    try doc.content.write(to: url, atomically: true, encoding: .utf8)
+                    doc.isDirty = false
+                } catch {
+                    presentError(L10n.t("无法保存：\(error.localizedDescription)", "Could not save: \(error.localizedDescription)"))
+                    return
+                }
+            }
+            guard let dest = moveFile(url, toName: name) else { return }
+            doc.fileURL = dest
+            doc.title = dest.lastPathComponent
+            doc.language = LanguageKind.detect(from: dest)
+            FileAccess.remember(dest)
+            refreshFileTree()
+            notify()
+        } else {
+            if name == doc.title { return }
+            doc.title = name
+            notify()
+        }
+    }
+
+    private func renameFileOnDisk(_ url: URL, to rawName: String) {
+        guard var name = Self.sanitizedFileName(rawName) else {
+            presentError(L10n.renameInvalidName)
+            return
+        }
+        name = Self.nameKeepingExtension(name, original: url.lastPathComponent)
+        if name == url.lastPathComponent { return }
+        guard moveFile(url, toName: name) != nil else { return }
+        refreshFileTree()
+        notify()
+    }
+
+    @discardableResult
+    private func moveFile(_ url: URL, toName name: String) -> URL? {
+        let dest = url.deletingLastPathComponent().appendingPathComponent(name).standardizedFileURL
+        if FileManager.default.fileExists(atPath: dest.path) {
+            presentError(L10n.renameNameExists)
+            return nil
+        }
+        do {
+            try FileManager.default.moveItem(at: url, to: dest)
+            return dest
+        } catch {
+            presentError(L10n.t("无法重命名：\(error.localizedDescription)", "Could not rename: \(error.localizedDescription)"))
+            return nil
+        }
+    }
+
+    private static func sanitizedFileName(_ raw: String) -> String? {
+        let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name != ".", name != ".." else { return nil }
+        if name.contains("/") || name.contains(":") || name.contains("\0") { return nil }
+        return name
+    }
+
+    /// If the user omitted an extension and the original file had one, keep it.
+    private static func nameKeepingExtension(_ name: String, original: String) -> String {
+        let oldExt = (original as NSString).pathExtension
+        let newExt = (name as NSString).pathExtension
+        if !oldExt.isEmpty, newExt.isEmpty {
+            return name + "." + oldExt
+        }
+        return name
+    }
+
     func presentOpenFilesPanel() {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = true
@@ -418,6 +533,10 @@ final class DocumentStore {
             saveSelected()
         case .saveAs:
             saveSelectedAs()
+        case .rename:
+            if let id = selectedDocumentID {
+                promptRename(documentID: id)
+            }
         case .closeTab:
             if let id = selectedDocumentID {
                 close(id)

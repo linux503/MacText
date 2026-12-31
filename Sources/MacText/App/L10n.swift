@@ -84,10 +84,19 @@ enum L10n {
     static var openFolder: String { t("打开文件夹…", "Open Folder…") }
     static var save: String { t("保存", "Save") }
     static var saveAs: String { t("另存为…", "Save As…") }
+    static var rename: String { t("重命名…", "Rename…") }
+    static var renameTitle: String { t("重命名", "Rename") }
+    static var renameUntitledHint: String { t("给这个文件起个名字", "Name this file") }
+    static var renameFileHint: String { t("输入新的文件名", "Enter a new file name") }
+    static var renameConfirm: String { t("重命名", "Rename") }
+    static var renameInvalidName: String { t("文件名无效。", "That file name is not valid.") }
+    static var renameNameExists: String { t("已有同名文件。", "A file with that name already exists.") }
     static var closeTab: String { t("关闭标签", "Close Tab") }
     static var close: String { t("关闭", "Close") }
     static var closeOthers: String { t("关闭其他", "Close Others") }
     static var moveTabToNewWindow: String { t("移到新窗口", "Move Tab to New Window") }
+    static var moveTabLeft: String { t("左移", "Move Left") }
+    static var moveTabRight: String { t("右移", "Move Right") }
     static var mergeTabIntoWindow: String { t("合并到其他窗口", "Merge into Other Window") }
     static var mergeTabInto: String { t("合并到“%@”", "Merge into “%@”") }
 

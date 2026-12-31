@@ -2,7 +2,7 @@ import AppKit
 
 final class SidebarController: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
     let scrollView = NSScrollView()
-    private let outlineView = NSOutlineView()
+    private let outlineView = FileOutlineView()
     private var nodes: [FileNode] = []
     private let header = NSTextField(labelWithString: "NO FOLDER")
     private let openButton = NSButton(
@@ -61,6 +61,9 @@ final class SidebarController: NSObject, NSOutlineViewDataSource, NSOutlineViewD
         outlineView.action = #selector(outlineClicked)
         outlineView.style = .sourceList
         outlineView.backgroundColor = .clear
+        outlineView.onRename = { [weak self] node in
+            self?.renameNode(node)
+        }
 
         scrollView.documentView = outlineView
         scrollView.hasVerticalScroller = true
@@ -123,6 +126,11 @@ final class SidebarController: NSObject, NSOutlineViewDataSource, NSOutlineViewD
         DocumentStore.shared.openFile(node.url)
     }
 
+    private func renameNode(_ node: FileNode) {
+        guard !node.isDirectory else { return }
+        DocumentStore.shared.promptRenameFile(at: node.url)
+    }
+
     func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
         if let node = item as? FileNode {
             return node.children.count
@@ -176,5 +184,30 @@ final class SidebarController: NSObject, NSOutlineViewDataSource, NSOutlineViewD
         )
         cell.imageView?.contentTintColor = node.isDirectory ? .systemOrange : .secondaryLabelColor
         return cell
+    }
+}
+
+/// Right-click a file in the sidebar to rename it.
+private final class FileOutlineView: NSOutlineView {
+    var onRename: ((FileNode) -> Void)?
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let point = convert(event.locationInWindow, from: nil)
+        let row = self.row(at: point)
+        guard row >= 0, let node = item(atRow: row) as? FileNode, !node.isDirectory else {
+            return super.menu(for: event)
+        }
+        selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+        let menu = NSMenu()
+        let rename = NSMenuItem(title: L10n.rename, action: #selector(renameClicked(_:)), keyEquivalent: "")
+        rename.target = self
+        rename.representedObject = node
+        menu.addItem(rename)
+        return menu
+    }
+
+    @objc private func renameClicked(_ sender: NSMenuItem) {
+        guard let node = sender.representedObject as? FileNode else { return }
+        onRename?(node)
     }
 }

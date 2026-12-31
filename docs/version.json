@@ -1,12 +1,5 @@
 {
   "stable": {
-    "version": "1.1.6",
-    "tag": "v1.1.6",
-    "dmg": "https://github.com/linux503/MacText/releases/download/v1.1.6/MacText-1.1.6.dmg",
-    "release": "https://github.com/linux503/MacText/releases/tag/v1.1.6",
-    "notes": "查找即时跳转、拖出标签对比、主题列表精简、可作为外部编辑器。"
-  },
-  "beta": {
     "version": "1.1.7",
     "tag": "v1.1.7",
     "dmg": "https://github.com/linux503/MacText/releases/download/v1.1.7/MacText-1.1.7.dmg",
@@ -14,10 +7,18 @@
     "release": "https://github.com/linux503/MacText/releases/tag/v1.1.7",
     "notes": "纯文本粘贴并对齐表格；标签可拖出对比，也可合并回其他窗口。"
   },
-  "version": "1.1.6",
-  "tag": "v1.1.6",
-  "dmg": "https://github.com/linux503/MacText/releases/download/v1.1.6/MacText-1.1.6.dmg",
-  "exe": "https://github.com/linux503/MacText/releases/download/v1.1.7/MacText-1.1.7-Windows-x64.exe",
-  "release": "https://github.com/linux503/MacText/releases/tag/v1.1.6",
-  "notes": "查找即时跳转、拖出标签对比、主题列表精简、可作为外部编辑器。"
+  "beta": {
+    "version": "1.1.8",
+    "tag": "v1.1.8",
+    "dmg": "https://github.com/linux503/MacText/releases/download/v1.1.8/MacText-1.1.8.dmg",
+    "release": "https://github.com/linux503/MacText/releases/tag/v1.1.8",
+    "notes": "可重命名文件；窗口缩小后自动适配；标签过多时可拖动查看并调整顺序。",
+    "exe": "https://github.com/linux503/MacText/releases/download/v1.1.7/MacText-1.1.7-Windows-x64.exe"
+  },
+  "version": "1.1.7",
+  "tag": "v1.1.7",
+  "dmg": "https://github.com/linux503/MacText/releases/download/v1.1.7/MacText-1.1.7.dmg",
+  "release": "https://github.com/linux503/MacText/releases/tag/v1.1.7",
+  "notes": "纯文本粘贴并对齐表格；标签可拖出对比，也可合并回其他窗口。",
+  "exe": "https://github.com/linux503/MacText/releases/download/v1.1.7/MacText-1.1.7-Windows-x64.exe"
 }

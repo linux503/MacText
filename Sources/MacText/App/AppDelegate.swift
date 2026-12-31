@@ -104,6 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         fileMenu.addItem(NSMenuItem.separator())
         fileMenu.addItem(makeItem(L10n.save, action: #selector(save), key: "s"))
         fileMenu.addItem(makeItem(L10n.saveAs, action: #selector(saveAs), key: "s", modifiers: [.command, .shift]))
+        fileMenu.addItem(makeItem(L10n.rename, action: #selector(renameFile), key: ""))
         fileMenu.addItem(NSMenuItem.separator())
         fileMenu.addItem(makeItem(L10n.closeTab, action: #selector(closeTab), key: "w"))
 
@@ -283,6 +284,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func openFolder() { DocumentStore.shared.perform(.openFolder) }
     @objc private func save() { DocumentStore.shared.perform(.save) }
     @objc private func saveAs() { DocumentStore.shared.perform(.saveAs) }
+    @objc private func renameFile() { DocumentStore.shared.perform(.rename) }
     @objc private func closeTab() { DocumentStore.shared.perform(.closeTab) }
     @objc private func find() { DocumentStore.shared.perform(.find) }
     @objc private func replace() { DocumentStore.shared.perform(.replace) }
